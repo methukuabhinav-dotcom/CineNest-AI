@@ -1,12 +1,15 @@
 import Link from 'next/link';
 import { useRouter } from 'next/router';
 import { useState, useEffect } from 'react';
+import { API_URL } from '../config/api';
 
 export default function Navbar() {
   const router = useRouter();
   const [username, setUsername] = useState('');
   const [isLoggedIn, setIsLoggedIn] = useState(false);
   const [dropdownOpen, setDropdownOpen] = useState(false);
+  const [isPremium, setIsPremium] = useState(false);
+  const [premiumLoading, setPremiumLoading] = useState(true);
 
   useEffect(() => {
     const token = localStorage.getItem('userToken') || localStorage.getItem('adminToken');
@@ -14,8 +17,27 @@ export default function Navbar() {
     if (token) {
       setIsLoggedIn(true);
       setUsername(storedUser ? storedUser.split('@')[0] : 'User');
+      checkPremiumStatus(token);
+    } else {
+      setPremiumLoading(false);
     }
   }, [router.pathname]);
+
+  const checkPremiumStatus = async (token) => {
+    try {
+      const response = await fetch(`${API_URL}/user/profile`, {
+        headers: { 'Authorization': `Bearer ${token}` }
+      });
+      if (response.ok) {
+        const userData = await response.json();
+        setIsPremium(userData.isPremium || userData.subscription_status === 'premium');
+      }
+    } catch (err) {
+      console.error("Premium Status Error:", err);
+    } finally {
+      setPremiumLoading(false);
+    }
+  };
 
   const handleLogout = () => {
     localStorage.removeItem('userToken');

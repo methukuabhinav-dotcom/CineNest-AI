@@ -1,14 +1,20 @@
 import { useEffect, useState } from "react";
+import { useRouter } from "next/router";
 import Layout from "../components/Layout";
 import { API_URL } from "../config/api";
 import UserAnalytics from "../components/UserAnalytics";
 import TrendingMovies from "../components/TrendingMovies";
+import BusinessDashboard from "../components/BusinessDashboard";
 
 
 export default function Dashboard() {
+  const router = useRouter();
   const [platformStats, setPlatformStats] = useState([]);
   const [loading, setLoading] = useState(true);
-  const [activeTab, setActiveTab] = useState("All");
+  const [activeTab, setActiveTab] = useState("User Analysis");
+  const [userPremium, setUserPremium] = useState(false);
+  const [premiumLoading, setPremiumLoading] = useState(true);
+  const [showUpgradeModal, setShowUpgradeModal] = useState(false);
 
   useEffect(() => {
     const fetchData = async () => {
@@ -27,16 +33,64 @@ export default function Dashboard() {
     fetchData();
   }, []);
 
+  // Fetch user premium status
+  useEffect(() => {
+    const checkPremiumStatus = async () => {
+      try {
+        const token = localStorage.getItem('userToken');
+        if (token) {
+          const response = await fetch(`${API_URL}/user/profile`, {
+            headers: { 'Authorization': `Bearer ${token}` }
+          });
+          if (response.ok) {
+            const userData = await response.json();
+            // Check if user has premium subscription - check multiple fields for reliability
+            const isPremium = userData.isPremium === true || 
+                             userData.subscription_status === 'premium' || 
+                             (userData.subscription_tier && userData.subscription_tier.toLowerCase() === 'premium');
+            setUserPremium(isPremium);
+            console.log("Premium Status Updated:", { isPremium, userData });
+          }
+        }
+      } catch (err) {
+        console.error("Premium Status Error:", err);
+      } finally {
+        setPremiumLoading(false);
+      }
+    };
+    checkPremiumStatus();
+    
+    // Check premium status every 5 seconds to detect admin changes in real-time
+    const intervalId = setInterval(checkPremiumStatus, 5000);
+    
+    // Also check when page comes back into focus
+    const handleFocus = () => checkPremiumStatus();
+    window.addEventListener('focus', handleFocus);
+    
+    return () => {
+      clearInterval(intervalId);
+      window.removeEventListener('focus', handleFocus);
+    };
+  }, []);
+
+  // Handle URL query parameter for tab selection
+  useEffect(() => {
+    if (router.isReady && router.query.tab) {
+      const tabParam = decodeURIComponent(router.query.tab);
+      setActiveTab(tabParam);
+    }
+  }, [router.isReady, router.query.tab]);
+
   // Helper to safely get count
   const getCount = (name) => {
     const platform = platformStats.find(p => p._id === name);
     return platform ? platform.count.toLocaleString() : "Loading...";
   };
 
-  const tabs = ["All Platforms", "Netflix", "Prime Video", "Hulu", "Disney+", "User Analysis"];
+  const tabs = ["User Analysis", "Business Dashboard"];
 
   // Helper for conditional rendering
-  const showPlatform = (p) => activeTab === "All" || activeTab === "All Platforms" || activeTab === p;
+  const showPlatform = (p) => false;
 
   return (
     <Layout>
@@ -62,53 +116,30 @@ export default function Dashboard() {
           </div>
         </div>
 
-        {/* Brain Engine Insight Card */}
-        <section className="mb-10">
-          <div className="rounded-xl bg-surface-dark border border-border-dark p-1 shadow-[0_0_20px_rgba(0,0,0,0.3)] overflow-hidden">
-            <div className="relative bg-gradient-to-r from-[#1a1213] to-[#271b1c] p-6 md:p-8 rounded-lg flex flex-col md:flex-row gap-8 items-center">
-              {/* Decor */}
-              <div className="absolute top-0 right-0 w-64 h-64 bg-primary/5 rounded-full blur-3xl -mr-16 -mt-16 pointer-events-none"></div>
-              <div className="flex-1 z-10">
-                <div className="flex items-center gap-2 mb-3">
-                  <span className="material-symbols-outlined text-primary animate-pulse">psychology</span>
-                  <h3 className="text-primary text-sm font-bold uppercase tracking-widest">Brain Engine Analysis</h3>
-                </div>
-                <p className="text-white text-lg md:text-xl font-medium leading-relaxed mb-2">
-                  Cross-platform engagement indicates a <span className="text-primary font-bold">15% shift</span> towards horror content this weekend. Sci-Fi viewership on Disney+ is spiking due to recent legacy releases.
-                </p>
-                <p className="text-text-muted text-sm">
-                  Confidence Score: 98.4% • Based on 45M interactions
-                </p>
-              </div>
-              <div className="flex flex-col gap-3 min-w-[200px] w-full md:w-auto z-10">
-                <button
-                  onClick={() => setActiveTab("User Analysis")}
-                  className="group flex cursor-pointer items-center justify-center rounded-lg h-10 px-6 bg-primary hover:bg-primary-dark transition-colors text-white text-sm font-bold shadow-[0_0_15px_rgba(230,10,21,0.3)]"
-                >
-                  <span>View Detailed Report</span>
-                  <span className="material-symbols-outlined ml-2 text-sm transition-transform group-hover:translate-x-1">arrow_forward</span>
-                </button>
-                <button className="flex cursor-pointer items-center justify-center rounded-lg h-10 px-6 bg-transparent border border-border-dark hover:border-text-muted transition-colors text-text-muted hover:text-white text-sm font-medium">
-                  Dismiss Insight
-                </button>
-              </div>
-            </div>
-          </div>
-        </section>
-
         {/* Tabs */}
         <div className="mb-8 border-b border-border-dark overflow-x-auto">
           <div className="flex gap-8 px-2 min-w-max">
             {tabs.map((tab) => (
               <button
                 key={tab}
-                onClick={() => setActiveTab(tab)}
+                onClick={() => {
+                  if (tab === "Business Dashboard" && !userPremium) {
+                    setShowUpgradeModal(true);
+                  } else {
+                    setActiveTab(tab);
+                  }
+                }}
                 className={`relative flex flex-col items-center justify-center pb-4 pt-2 font-medium text-sm tracking-wide transition-colors group ${activeTab === tab
                   ? "text-primary font-bold"
                   : "text-text-muted hover:text-white"
-                  }`}
+                  } ${tab === "Business Dashboard" && !userPremium ? "opacity-50 cursor-not-allowed" : ""}`}
               >
                 {tab}
+                {tab === "Business Dashboard" && !userPremium && (
+                  <span className="absolute -top-6 left-1/2 -translate-x-1/2 bg-primary text-white text-[10px] px-2 py-1 rounded whitespace-nowrap font-semibold z-10">
+                    Premium Only
+                  </span>
+                )}
                 {activeTab === tab ? (
                   <span className="absolute bottom-0 h-0.5 w-full bg-primary rounded-t-full shadow-[0_-2px_6px_rgba(230,10,21,0.5)]"></span>
                 ) : (
@@ -122,8 +153,8 @@ export default function Dashboard() {
         {/* Dashboard Grid */}
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
 
-          {/* Netflix Card (Expanded with Charts) */}
-          {showPlatform("Netflix") && (
+          {/* Platform Cards Hidden - User Analysis & Business Dashboard Only */}
+          {false && (
             <div className="lg:col-span-2 bg-surface-dark border border-border-dark rounded-xl p-6 flex flex-col gap-6 relative overflow-hidden group hover:border-primary/30 transition-colors">
               <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 z-10">
                 <div className="flex items-center gap-3">
@@ -282,7 +313,7 @@ export default function Dashboard() {
           )}
 
           {/* Prime Video Card */}
-          {showPlatform("Prime Video") && (
+          {false && (
             <div className="bg-surface-dark border border-border-dark rounded-xl p-6 flex flex-col gap-6 relative overflow-hidden hover:border-primary/30 transition-colors">
               <div className="flex items-center justify-between z-10">
                 <div className="flex items-center gap-3">
@@ -330,7 +361,7 @@ export default function Dashboard() {
           )}
 
           {/* Disney+ Card */}
-          {showPlatform("Disney+") && (
+          {false && (
             <div className="bg-surface-dark border border-border-dark rounded-xl p-6 flex flex-col gap-6 relative overflow-hidden hover:border-primary/30 transition-colors">
               <div className="flex items-center justify-between z-10">
                 <div className="flex items-center gap-3">
@@ -368,9 +399,8 @@ export default function Dashboard() {
             </div>
           )}
 
-
           {/* Hulu Card */}
-          {showPlatform("Hulu") && (
+          {false && (
             <div className="bg-surface-dark border border-border-dark rounded-xl p-6 flex flex-col gap-6 relative overflow-hidden hover:border-primary/30 transition-colors">
               <div className="flex items-center justify-between z-10">
                 <div className="flex items-center gap-3">
@@ -429,6 +459,13 @@ export default function Dashboard() {
             </div>
           )}
 
+          {/* Business Dashboard Section */}
+          {activeTab === "Business Dashboard" && (
+            <div className="col-span-1 lg:col-span-2">
+              <BusinessDashboard />
+            </div>
+          )}
+
         </div>
 
         <style jsx>{`
@@ -437,6 +474,68 @@ export default function Dashboard() {
           .scrollbar-hide::-webkit-scrollbar { display: none; }
           .scrollbar-hide { -ms-overflow-style: none; scrollbar-width: none; }
         `}</style>
+
+        {/* Premium Upgrade Modal */}
+        {showUpgradeModal && (
+          <div className="fixed inset-0 bg-black/80 backdrop-blur-sm flex items-center justify-center z-50 p-4">
+            <div className="bg-surface-dark border border-primary/50 rounded-2xl p-8 max-w-md w-full shadow-2xl shadow-primary/20">
+              <div className="flex items-center justify-between mb-6">
+                <div className="flex items-center gap-3">
+                  <span className="material-symbols-outlined text-primary text-3xl">lock</span>
+                  <h2 className="text-2xl font-bold text-white">Premium Feature</h2>
+                </div>
+                <button
+                  onClick={() => setShowUpgradeModal(false)}
+                  className="text-text-muted hover:text-white transition-colors"
+                >
+                  <span className="material-symbols-outlined">close</span>
+                </button>
+              </div>
+
+              <p className="text-text-muted mb-6 text-sm leading-relaxed">
+                The Business Dashboard is exclusively available to premium members. Upgrade your account to access advanced analytics and insights.
+              </p>
+
+              <div className="space-y-3 mb-8 p-4 bg-background-dark rounded-lg border border-border-dark">
+                <div className="flex items-center gap-2 text-white text-sm">
+                  <span className="material-symbols-outlined text-primary text-lg">check_circle</span>
+                  Advanced Analytics
+                </div>
+                <div className="flex items-center gap-2 text-white text-sm">
+                  <span className="material-symbols-outlined text-primary text-lg">check_circle</span>
+                  Business Dashboard
+                </div>
+                <div className="flex items-center gap-2 text-white text-sm">
+                  <span className="material-symbols-outlined text-primary text-lg">check_circle</span>
+                  Detailed Reports
+                </div>
+                <div className="flex items-center gap-2 text-white text-sm">
+                  <span className="material-symbols-outlined text-primary text-lg">check_circle</span>
+                  Priority Support
+                </div>
+              </div>
+
+              <div className="flex gap-3">
+                <button
+                  onClick={() => setShowUpgradeModal(false)}
+                  className="flex-1 px-4 py-2 rounded-lg border border-border-dark text-white hover:bg-white/5 transition-colors font-medium"
+                >
+                  Maybe Later
+                </button>
+                <button
+                  onClick={() => {
+                    setShowUpgradeModal(false);
+                    router.push("/about");
+                  }}
+                  className="flex-1 px-4 py-2 rounded-lg bg-primary text-white hover:bg-primary/80 transition-colors font-bold shadow-lg shadow-primary/50 flex items-center justify-center gap-2"
+                >
+                  <span className="material-symbols-outlined text-lg">star</span>
+                  Upgrade to Premium
+                </button>
+              </div>
+            </div>
+          </div>
+        )}
       </div>
     </Layout>
   );

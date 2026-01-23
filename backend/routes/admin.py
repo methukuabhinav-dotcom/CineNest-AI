@@ -98,28 +98,43 @@ async def delete_user(user_id: str, admin: dict = Depends(get_current_admin)):
 
 @router.put("/user/{user_id}")
 async def update_user(user_id: str, data: dict = Body(...), admin: dict = Depends(get_current_admin)):
-    if database.user_analytics_collection is None:
+    if database.user_collection is None:
         raise HTTPException(status_code=500, detail="Database not connected")
     try:
         from bson.objectid import ObjectId
         update_data = {}
         if "subscription_tier" in data:
-            update_data["subscription_tier"] = data["subscription_tier"]
+            subscription_tier = data["subscription_tier"]
+            update_data["subscription_tier"] = subscription_tier
+            
+            # Automatically set isPremium and subscription_status based on subscription_tier
+            # Handle various cases: "Premium", "PREMIUM", "premium", etc.
+            is_premium = subscription_tier.lower() == "premium"
+            update_data["isPremium"] = is_premium
+            update_data["subscription_status"] = "premium" if is_premium else "free"
+            
+            print(f"Updating subscription_tier to {subscription_tier}, isPremium={is_premium}")
+            
         if "account_status" in data:
             update_data["account_status"] = data["account_status"]
             
         if not update_data:
             return {"message": "No data to update"}
 
-        result = database.user_analytics_collection.update_one(
+        result = database.user_collection.update_one(
             {"_id": ObjectId(user_id)},
             {"$set": update_data}
         )
         
         if result.matched_count == 0:
             raise HTTPException(status_code=404, detail="User not found")
+        
+        # Fetch and return updated user data
+        updated_user = database.user_collection.find_one({"_id": ObjectId(user_id)})
+        print(f"Updated user: isPremium={updated_user.get('isPremium')}, subscription_status={updated_user.get('subscription_status')}")
             
     except Exception as e:
+        print(f"Error updating user: {e}")
         raise HTTPException(status_code=400, detail=str(e))
     return {"message": "User updated successfully"}
 
@@ -365,37 +380,38 @@ async def get_user_analytics(
     limit: int = 20,
     admin: dict = Depends(get_current_admin)
 ):
-    if database.user_analytics_collection is None:
-        return {"data": [], "total": 0, "page": page, "pages": 0}
+    if database.user_collection is None:
+        return {"data": [], "total": 0, "page": page, "total_pages": 0}
 
     query = {}
     if username:
         query["username"] = {"$regex": username, "$options": "i"}
-    
-    if platform_filter != "All Platforms":
-        # Check if platform exists in any history item
-        query["history.platform"] = platform_filter
-        
-    if category_filter != "All Categories":
-        # Check if category exists in preferences or history
-        query["preferences"] = category_filter
 
-    total = database.user_analytics_collection.count_documents(query)
-    # Sort by joined_date desc by default
-    cursor = database.user_analytics_collection.find(query).sort("joined_date", -1).skip((page - 1) * limit).limit(limit)
+    total = database.user_collection.count_documents(query)
+    # Sort by created_at desc by default
+    cursor = database.user_collection.find(query).sort("created_at", -1).skip((page - 1) * limit).limit(limit)
     
     users = []
     for doc in cursor:
         # Custom serialization to be safe
-        user_data = dict(doc)
-        user_data["_id"] = str(user_data["_id"])
+        user_data = {
+            "_id": str(doc.get("_id")),
+            "username": doc.get("username", ""),
+            "email": doc.get("email", ""),
+            "account_status": doc.get("account_status", "Active"),
+            "subscription_tier": doc.get("subscription_tier", "Free"),
+            "isPremium": doc.get("isPremium", False),
+            "subscription_status": doc.get("subscription_status", "free"),
+            "joined_date": str(doc.get("created_at", "")),
+            "created_at": str(doc.get("created_at", ""))
+        }
         users.append(user_data)
         
     return {
         "data": users,
         "total": total,
         "page": page,
-        "pages": math.ceil(total / limit)
+        "total_pages": math.ceil(total / limit) if limit > 0 else 0
     }
 
 @router.get("/platform-traffic")

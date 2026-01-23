@@ -54,31 +54,16 @@ const About = () => {
                             <p className="text-gray-400">Choose the plan that fits your entertainment lifestyle.</p>
                         </div>
 
-                        <div className="grid grid-cols-1 md:grid-cols-3 gap-8 max-w-5xl mx-auto">
+                        <div className="grid grid-cols-1 md:grid-cols-2 gap-8 max-w-3xl mx-auto text-center">
                             {/* Basic Plan */}
-                            <div className="p-8 rounded-2xl bg-[#111] border border-white/10 hover:border-white/20 transition-all relative overflow-hidden">
-                                <h3 className="text-xl font-bold text-gray-300 mb-2">Basic</h3>
+                            <div className="p-8 rounded-2xl bg-[#111] border border-cyan-500/50 hover:border-cyan-500 hover:shadow-[0_0_30px_rgba(6,182,212,0.15)] transition-all relative overflow-hidden">
+                                <h3 className="text-xl font-bold text-cyan-400 mb-2">Basic</h3>
                                 <div className="text-4xl font-bold text-white mb-6">$9.99<span className="text-lg text-gray-500 font-normal">/mo</span></div>
                                 <ul className="space-y-4 text-gray-400 mb-8 user-select-none">
-                                    <li className="flex items-center gap-3"><span className="material-symbols-outlined text-white text-sm">check</span> HD Streaming</li>
-                                    <li className="flex items-center gap-3"><span className="material-symbols-outlined text-white text-sm">check</span> 1 Device</li>
-                                    <li className="flex items-center gap-3"><span className="material-symbols-outlined text-white text-sm">check</span> Ad-supported</li>
+                                    <li className="flex items-center gap-3"><span className="material-symbols-outlined text-cyan-400 text-sm">check</span> Movies Links</li>
+                                    <li className="flex items-center gap-3"><span className="material-symbols-outlined text-cyan-400 text-sm">check</span> Ad-supported</li>
                                 </ul>
-                                <button className="w-full py-3 rounded-lg border border-white/20 hover:bg-white hover:text-black transition-all font-bold">Select Basic</button>
-                            </div>
-
-                            {/* Standard Plan */}
-                            <div className="p-8 rounded-2xl bg-[#1a1a1a] border border-cyan-500 hover:shadow-[0_0_30px_rgba(6,182,212,0.15)] transition-all transform scale-105 z-10 relative">
-                                <div className="absolute top-0 right-0 bg-cyan-500 text-black text-xs font-bold px-3 py-1 rounded-bl-lg">POPULAR</div>
-                                <h3 className="text-xl font-bold text-cyan-400 mb-2">Standard</h3>
-                                <div className="text-4xl font-bold text-white mb-6">$14.99<span className="text-lg text-gray-500 font-normal">/mo</span></div>
-                                <ul className="space-y-4 text-gray-300 mb-8">
-                                    <li className="flex items-center gap-3"><span className="material-symbols-outlined text-cyan-400 text-sm">check</span> Full HD Streaming</li>
-                                    <li className="flex items-center gap-3"><span className="material-symbols-outlined text-cyan-400 text-sm">check</span> 2 Devices</li>
-                                    <li className="flex items-center gap-3"><span className="material-symbols-outlined text-cyan-400 text-sm">check</span> Ad-free Experience</li>
-                                    <li className="flex items-center gap-3"><span className="material-symbols-outlined text-cyan-400 text-sm">check</span> Offline Downloads</li>
-                                </ul>
-                                <button className="w-full py-3 rounded-lg bg-cyan-500 hover:bg-cyan-600 text-black transition-all font-bold shadow-lg shadow-cyan-500/20">Select Standard</button>
+                                <button className="w-full py-3 rounded-lg border border-cyan-500/50 hover:bg-cyan-500 hover:text-black transition-all font-bold text-cyan-400">Select Basic</button>
                             </div>
 
                             {/* Premium Plan */}
@@ -86,10 +71,10 @@ const About = () => {
                                 <h3 className="text-xl font-bold text-purple-400 mb-2">Premium</h3>
                                 <div className="text-4xl font-bold text-white mb-6">$19.99<span className="text-lg text-gray-500 font-normal">/mo</span></div>
                                 <ul className="space-y-4 text-gray-400 mb-8">
-                                    <li className="flex items-center gap-3"><span className="material-symbols-outlined text-purple-400 text-sm">check</span> 4K Ultra HD + HDR</li>
-                                    <li className="flex items-center gap-3"><span className="material-symbols-outlined text-purple-400 text-sm">check</span> 4 Devices</li>
-                                    <li className="flex items-center gap-3"><span className="material-symbols-outlined text-purple-400 text-sm">check</span> Spatial Audio</li>
+                                    <li className="flex items-center gap-3"><span className="material-symbols-outlined text-purple-400 text-sm">check</span> Movies Links</li>
                                     <li className="flex items-center gap-3"><span className="material-symbols-outlined text-purple-400 text-sm">check</span> Early Access to Content</li>
+                                    <li className="flex items-center gap-3"><span className="material-symbols-outlined text-purple-400 text-sm">check</span> Ad-Free</li>
+                                    <li className="flex items-center gap-3"><span className="material-symbols-outlined text-purple-400 text-sm">check</span> Business Dashboard Access</li>
                                 </ul>
                                 <button className="w-full py-3 rounded-lg border border-purple-500/50 hover:bg-purple-500 hover:text-white transition-all font-bold text-purple-400">Select Premium</button>
                             </div>
