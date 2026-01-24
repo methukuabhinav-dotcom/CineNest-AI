@@ -1,6 +1,7 @@
-import { useState, useEffect, useMemo } from 'react';
+import { useState, useEffect, useMemo, useRef } from 'react';
 import Head from 'next/head';
 import AdminSidebar from '../../components/AdminSidebar';
+import RevenueAnalytics from '../../components/RevenueAnalytics';
 import { API_URL } from '../../config/api';
 
 export default function UserManagement() {
@@ -9,6 +10,7 @@ export default function UserManagement() {
     const [page, setPage] = useState(1);
     const [totalPages, setTotalPages] = useState(1);
     const [filterStatus, setFilterStatus] = useState('all');
+    const [tierFilter, setTierFilter] = useState('all');
 
     // Edit Modal State
     const [isEditModalOpen, setIsEditModalOpen] = useState(false);
@@ -18,16 +20,21 @@ export default function UserManagement() {
         account_status: 'Active'
     });
     const [updating, setUpdating] = useState(false);
+    const revenueRef = useRef();
 
     useEffect(() => {
         fetchUsers();
-    }, [page]);
+    }, [page, tierFilter]);
 
     const fetchUsers = async () => {
         setLoading(true);
         try {
             const token = localStorage.getItem('userToken') || localStorage.getItem('adminToken');
-            const res = await fetch(`${API_URL}/admin/user-analytics?page=${page}&limit=10`, {
+            let url = `${API_URL}/admin/user-analytics?page=${page}&limit=10`;
+            if (tierFilter !== 'all') {
+                url += `&subscription_tier=${tierFilter}`;
+            }
+            const res = await fetch(url, {
                 headers: { 'Authorization': `Bearer ${token}` }
             });
             if (res.ok) {
@@ -68,6 +75,10 @@ export default function UserManagement() {
             if (response.ok) {
                 await fetchUsers();
                 setIsEditModalOpen(false);
+                // Refresh revenue analytics user list if present
+                if (revenueRef.current && typeof revenueRef.current.handleUserPlanUpdate === 'function') {
+                  revenueRef.current.handleUserPlanUpdate();
+                }
             } else {
                 alert('Failed to update user');
             }
@@ -80,8 +91,11 @@ export default function UserManagement() {
     };
 
     const filteredUsers = useMemo(() => {
-        if (filterStatus === 'all') return users;
-        return users.filter(u => (u.account_status || 'Active') === filterStatus);
+        let filtered = users;
+        if (filterStatus !== 'all') {
+            filtered = filtered.filter(u => (u.account_status || 'Active') === filterStatus);
+        }
+        return filtered;
     }, [users, filterStatus]);
 
     const getStatusColor = (s) => {
@@ -111,6 +125,7 @@ export default function UserManagement() {
 
                 <main className="p-8">
                     <div className="flex gap-4 mb-6">
+                        {/* Status filter */}
                         {['all', 'Active', 'Banned', 'Inactive'].map(status => (
                             <button
                                 key={status}
@@ -120,6 +135,18 @@ export default function UserManagement() {
                                 {status}
                             </button>
                         ))}
+                        {/* Subscription tier filter */}
+                        <div className="flex gap-2 ml-8">
+                            {['all', 'Premium', 'Basic', 'Standard', 'Free'].map(tier => (
+                                <button
+                                    key={tier}
+                                    onClick={() => { setTierFilter(tier); setPage(1); }}
+                                    className={`px-4 py-2 rounded-lg text-sm font-medium capitalize border transition-all ${tierFilter === tier ? 'bg-blue-600 text-white border-blue-400' : 'bg-white/5 text-gray-400 border-white/10 hover:text-white'}`}
+                                >
+                                    {tier}
+                                </button>
+                            ))}
+                        </div>
                     </div>
 
                     <div className="glass-panel overflow-hidden rounded-xl relative">

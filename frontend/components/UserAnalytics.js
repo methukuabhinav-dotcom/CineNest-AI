@@ -226,9 +226,11 @@ const UserAnalytics = () => {
     const typeChartData = useMemo(() => {
         const counts = {};
         filteredData.forEach(d => {
-            let t = (d.Type || 'Unknown').toLowerCase();
-            t = t.charAt(0).toUpperCase() + t.slice(1);
-            counts[t] = (counts[t] || 0) + 1;
+            let t = (d.Type || 'Unknown').toLowerCase().trim();
+            if (t && t.length > 0) {
+                t = t.charAt(0).toUpperCase() + t.slice(1);
+                counts[t] = (counts[t] || 0) + 1;
+            }
         });
         return Object.entries(counts).map(([name, value]) => ({
             name,

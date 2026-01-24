@@ -376,6 +376,7 @@ async def get_user_analytics(
     username: str = "",
     platform_filter: str = "All Platforms",
     category_filter: str = "All Categories",
+    subscription_tier: str = "",
     page: int = 1,
     limit: int = 20,
     admin: dict = Depends(get_current_admin)
@@ -386,6 +387,8 @@ async def get_user_analytics(
     query = {}
     if username:
         query["username"] = {"$regex": username, "$options": "i"}
+    if subscription_tier and subscription_tier in ["Premium", "Basic", "Standard", "Free"]:
+        query["subscription_tier"] = subscription_tier
 
     total = database.user_collection.count_documents(query)
     # Sort by created_at desc by default

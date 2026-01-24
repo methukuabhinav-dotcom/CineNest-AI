@@ -283,9 +283,11 @@ const AdminAnalytics = () => {
     const typeChartData = useMemo(() => {
         const counts = {};
         enhancedData.forEach(d => {
-            let t = (d.Type || 'Unknown').toLowerCase();
-            t = t.charAt(0).toUpperCase() + t.slice(1);
-            counts[t] = (counts[t] || 0) + 1;
+            let t = (d.Type || 'Unknown').toLowerCase().trim();
+            if (t && t.length > 0) {
+                t = t.charAt(0).toUpperCase() + t.slice(1);
+                counts[t] = (counts[t] || 0) + 1;
+            }
         });
         return Object.entries(counts).map(([name, value]) => ({
             name,
@@ -805,10 +807,10 @@ const AdminAnalytics = () => {
                                     </td>
                                     <td className="px-6 py-4">
                                         <div className="flex flex-wrap gap-1">
-                                            {user.preferences.slice(0, 2).map((p, i) => (
+                                            {(user.preferences || []).slice(0, 2).map((p, i) => (
                                                 <span key={i} className="text-[10px] bg-white/5 px-1.5 py-0.5 rounded text-gray-300">{p}</span>
                                             ))}
-                                            {user.preferences.length > 2 && <span className="text-[10px] text-gray-500">+{user.preferences.length - 2}</span>}
+                                            {(user.preferences || []).length > 2 && <span className="text-[10px] text-gray-500">+{user.preferences.length - 2}</span>}
                                         </div>
                                     </td>
                                     <td className="px-6 py-4 font-mono text-xs text-cyan-400">{Math.round(user.total_watch_time_mins / 60)}h {(user.total_watch_time_mins % 60)}m</td>
@@ -882,7 +884,7 @@ const AdminAnalytics = () => {
                                         Watch History
                                     </h3>
                                     <div className="space-y-3">
-                                        {selectedUser.history.slice(0, 5).map((item, idx) => (
+                                        {(selectedUser.history || []).slice(0, 5).map((item, idx) => (
                                             <div key={idx} className="flex items-center gap-4 bg-white/5 p-3 rounded-lg border border-white/5">
                                                 <div className="flex-1">
                                                     <div className="text-sm font-bold text-white">{item.title}</div>
@@ -906,7 +908,7 @@ const AdminAnalytics = () => {
                                         Recent Ratings
                                     </h3>
                                     <div className="space-y-3">
-                                        {selectedUser.ratings.slice(0, 5).map((rate, idx) => (
+                                        {(selectedUser.ratings || []).slice(0, 5).map((rate, idx) => (
                                             <div key={idx} className="bg-white/5 p-3 rounded-lg border border-white/5">
                                                 <div className="flex justify-between items-center mb-1">
                                                     <span className="text-sm font-bold text-white">{rate.title}</span>
