@@ -1,8 +1,17 @@
-import React from 'react';
+import React, { useState } from 'react';
+import { useRouter } from 'next/router';
 import Head from 'next/head';
 import Layout from '../components/Layout';
 
+
 const About = () => {
+    const router = useRouter();
+    const [loading, setLoading] = useState(false);
+
+    const handleRedirectToPricing = () => {
+        router.push('/pricing');
+    };
+
     return (
         <Layout>
             <Head>
@@ -63,7 +72,7 @@ const About = () => {
                                     <li className="flex items-center gap-3"><span className="material-symbols-outlined text-cyan-400 text-sm">check</span> Movies Links</li>
                                     <li className="flex items-center gap-3"><span className="material-symbols-outlined text-cyan-400 text-sm">check</span> Ad-supported</li>
                                 </ul>
-                                <button className="w-full py-3 rounded-lg border border-cyan-500/50 hover:bg-cyan-500 hover:text-black transition-all font-bold text-cyan-400">Select Basic</button>
+                                <button onClick={handleRedirectToPricing} className="w-full py-3 rounded-lg border border-cyan-500/50 hover:bg-cyan-500 hover:text-black transition-all font-bold text-cyan-400">Select Basic</button>
                             </div>
 
                             {/* Premium Plan */}
@@ -76,7 +85,7 @@ const About = () => {
                                     <li className="flex items-center gap-3"><span className="material-symbols-outlined text-purple-400 text-sm">check</span> Ad-Free</li>
                                     <li className="flex items-center gap-3"><span className="material-symbols-outlined text-purple-400 text-sm">check</span> Business Dashboard Access</li>
                                 </ul>
-                                <button className="w-full py-3 rounded-lg border border-purple-500/50 hover:bg-purple-500 hover:text-white transition-all font-bold text-purple-400">Select Premium</button>
+                                <button onClick={handleRedirectToPricing} className="w-full py-3 rounded-lg border border-purple-500/50 hover:bg-purple-500 hover:text-white transition-all font-bold text-purple-400">Select Premium</button>
                             </div>
                         </div>
 

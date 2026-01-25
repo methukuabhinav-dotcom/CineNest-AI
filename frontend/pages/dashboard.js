@@ -45,9 +45,9 @@ export default function Dashboard() {
           if (response.ok) {
             const userData = await response.json();
             // Check if user has premium subscription - check multiple fields for reliability
-            const isPremium = userData.isPremium === true || 
-                             userData.subscription_status === 'premium' || 
-                             (userData.subscription_tier && userData.subscription_tier.toLowerCase() === 'premium');
+            const isPremium = userData.isPremium === true ||
+              userData.subscription_status === 'premium' ||
+              (userData.subscription_tier && userData.subscription_tier.toLowerCase() === 'premium');
             setUserPremium(isPremium);
             console.log("Premium Status Updated:", { isPremium, userData });
           }
@@ -59,14 +59,14 @@ export default function Dashboard() {
       }
     };
     checkPremiumStatus();
-    
+
     // Check premium status every 5 seconds to detect admin changes in real-time
     const intervalId = setInterval(checkPremiumStatus, 5000);
-    
+
     // Also check when page comes back into focus
     const handleFocus = () => checkPremiumStatus();
     window.addEventListener('focus', handleFocus);
-    
+
     return () => {
       clearInterval(intervalId);
       window.removeEventListener('focus', handleFocus);
@@ -525,7 +525,7 @@ export default function Dashboard() {
                 <button
                   onClick={() => {
                     setShowUpgradeModal(false);
-                    router.push("/about");
+                    router.push("/pricing");
                   }}
                   className="flex-1 px-4 py-2 rounded-lg bg-primary text-white hover:bg-primary/80 transition-colors font-bold shadow-lg shadow-primary/50 flex items-center justify-center gap-2"
                 >

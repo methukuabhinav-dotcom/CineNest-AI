@@ -14,6 +14,8 @@ from routes.dataset_analysis import router as AnalysisRouter
 from routes.admin import router as AdminRouter
 from routes.auth import router as AuthRouter
 from routes.user import router as UserRouter
+from routes.payment import router as PaymentRouter
+
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
@@ -48,6 +50,8 @@ app.include_router(AnalysisRouter, prefix="/analysis-v2")
 app.include_router(AdminRouter, prefix="/admin")
 app.include_router(AuthRouter, prefix="/auth")
 app.include_router(UserRouter, prefix="/user")
+app.include_router(PaymentRouter, prefix="/payment")
+
 
 @app.get("/")
 def home():
