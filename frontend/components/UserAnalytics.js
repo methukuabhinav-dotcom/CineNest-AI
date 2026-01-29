@@ -306,7 +306,7 @@ const UserAnalytics = () => {
                 <div>
                     <h2 className="text-3xl font-bold text-white tracking-tight flex items-center gap-2">
                         <span className="w-2 h-8 bg-primary rounded-full"></span>
-                        User Analysis
+                        Movie Analysis
                     </h2>
 
                 </div>

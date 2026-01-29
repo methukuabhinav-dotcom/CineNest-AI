@@ -4,6 +4,17 @@ import { useState, useMemo } from 'react';
 import moviesData from '../utils/movies_data.json';
 
 export default function TrendingMovies({ isDashboard = false }) {
+    const platformUrls = {
+        'Netflix': 'https://www.netflix.com',
+        'Prime Video': 'https://www.primevideo.com',
+        'Disney+': 'https://www.disneyplus.com',
+        'Hulu': 'https://www.hulu.com',
+        'Zee5': 'https://www.zee5.com',
+        'SonyLIV': 'https://www.sonyliv.com',
+        'Hotstar': 'https://www.hotstar.com',
+        'JioCinema': 'https://www.jiocinema.com'
+    };
+
     const [filters, setFilters] = useState({
         release_year: 'All',
         industry: [],
@@ -159,7 +170,7 @@ export default function TrendingMovies({ isDashboard = false }) {
                 ) : (
                     <div className={`grid grid-cols-1 ${isDashboard ? 'md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4' : 'md:grid-cols-2 lg:grid-cols-4'} gap-8`}>
                         {filteredMovies.slice(0, 100).map((movie) => (
-                            <MovieCard key={movie.movie_id} movie={movie} />
+                            <MovieCard key={movie.movie_id} movie={movie} platformUrls={platformUrls} />
                         ))}
                     </div>
                 )}
@@ -176,7 +187,7 @@ export default function TrendingMovies({ isDashboard = false }) {
                         </div>
                         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
                             {upcoming2026.map((movie) => (
-                                <MovieCard key={movie.movie_id} movie={movie} />
+                                <MovieCard key={movie.movie_id} movie={movie} platformUrls={platformUrls} />
                             ))}
                         </div>
                     </div>
@@ -186,7 +197,16 @@ export default function TrendingMovies({ isDashboard = false }) {
     );
 }
 
-function MovieCard({ movie }) {
+function MovieCard({ movie, platformUrls }) {
+    const handleWatchClick = () => {
+        const url = platformUrls && platformUrls[movie.platform];
+        if (url) {
+            window.open(url, '_blank');
+        }
+    };
+
+    const isWatchable = platformUrls && platformUrls[movie.platform];
+
     return (
         <div className="bg-[#151515] rounded-2xl overflow-hidden border border-white/5 hover:border-primary/40 transition-all duration-300 hover:-translate-y-2 hover:shadow-[0_20px_40px_rgba(0,0,0,0.4)] group relative">
             <div className="absolute top-4 right-4 z-10">
@@ -241,8 +261,15 @@ function MovieCard({ movie }) {
             </div>
 
             <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-end p-6">
-                <button className="w-full bg-white text-black font-black py-3 rounded-xl text-sm uppercase tracking-tighter hover:bg-primary hover:text-white transition-colors">
-                    View Analysis
+                <button
+                    onClick={handleWatchClick}
+                    disabled={!isWatchable}
+                    className={`w-full font-black py-3 rounded-xl text-sm uppercase tracking-tighter transition-colors ${isWatchable
+                        ? 'bg-white text-black hover:bg-primary hover:text-white cursor-pointer'
+                        : 'bg-gray-800 text-gray-500 cursor-not-allowed'
+                        }`}
+                >
+                    {isWatchable ? `Watch on ${movie.platform}` : (movie.platform === 'Theatrical' ? 'In Theaters' : 'Not Available')}
                 </button>
             </div>
         </div>

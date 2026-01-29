@@ -19,7 +19,7 @@ export default function AdminAnalytics() {
             <AdminSidebar />
             <main className="flex-1 p-8 ml-64">
                 <h1 className="text-3xl font-bold mb-6 text-white border-b border-gray-700 pb-4">
-                    User Analysis Dashboard
+                    Movie Analysis Dashboard
                 </h1>
                 <UserAnalytics />
             </main>

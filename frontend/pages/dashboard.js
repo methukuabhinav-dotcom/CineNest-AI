@@ -11,7 +11,7 @@ export default function Dashboard() {
   const router = useRouter();
   const [platformStats, setPlatformStats] = useState([]);
   const [loading, setLoading] = useState(true);
-  const [activeTab, setActiveTab] = useState("User Analysis");
+  const [activeTab, setActiveTab] = useState("Movie Analysis");
   const [userPremium, setUserPremium] = useState(false);
   const [premiumLoading, setPremiumLoading] = useState(true);
   const [showUpgradeModal, setShowUpgradeModal] = useState(false);
@@ -87,7 +87,7 @@ export default function Dashboard() {
     return platform ? platform.count.toLocaleString() : "Loading...";
   };
 
-  const tabs = ["User Analysis", "Business Dashboard"];
+  const tabs = ["Movie Analysis", "Business Dashboard"];
 
   // Helper for conditional rendering
   const showPlatform = (p) => false;
@@ -450,7 +450,7 @@ export default function Dashboard() {
 
 
           {/* User Analysis Section */}
-          {activeTab === "User Analysis" && (
+          {activeTab === "Movie Analysis" && (
             <div className="col-span-1 lg:col-span-2 flex flex-col gap-12">
               <UserAnalytics />
               <div className="pt-12 border-t border-white/5">

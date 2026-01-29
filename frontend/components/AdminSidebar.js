@@ -11,7 +11,7 @@ export default function AdminSidebar() {
     { name: 'Users', icon: '👥', path: '/admin/users' },
     { name: 'Movie List', icon: '🎬', path: '/admin/content' },
     { name: 'Movie Analytics', icon: '📊', path: '/admin/movies-analytics' },
-    { name: 'User Analysis', icon: '📈', path: '/admin/analytics' },
+    { name: 'Movie Search', icon: '📈', path: '/admin/analytics' },
     { name: 'Revenue', icon: '💰', path: '/admin/revenue' },
     { name: 'Authentication', icon: '🔒', path: '/admin/authentication', hasSub: true },
   ];
